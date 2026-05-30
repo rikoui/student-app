@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.pers.aiday01.mapper.StudentMapper">
+
+    <select id="selectRanking" resultType="com.pers.aiday01.vo.StudentRankVO">
+        SELECT id, name, avatar, class_name AS className, total_score AS totalScore
+        FROM student
+        <where>
+            is_deleted = 0
+            <if test="className != null and className != ''">
+                AND class_name = #{className}
+            </if>
+        </where>
+        ORDER BY total_score DESC, create_time ASC
+    </select>
+
+</mapper>

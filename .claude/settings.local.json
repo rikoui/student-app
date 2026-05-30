@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:registry.npmjs.org)",
+      "WebFetch(domain:github.com)",
+      "Bash(find ~/.claude/plugins/marketplaces/claude-plugins-official/plugins/andrej-karpathy-skills/ -type f 2>/dev/null)",
+      "Read(//c/Users/songdancer/.claude/plugins/marketplaces/claude-plugins-official/plugins/andrej-karpathy-skills/**)"
+    ]
+  }
+}
