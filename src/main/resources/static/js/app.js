@@ -1,10 +1,8 @@
 // ========== 全局状态 ==========
 let currentStudentId = null;
 let currentStudentScore = 0;
-let selectedScoreChange = 0;
-let detailPageNum = 1;
-let detailStudentId = null;
 let detailHasMore = true;
+let detailStudentId = null;
 let scoreTabStudents = []; // 加减分页面的学生列表
 let scoreReasons = []; // 加减分原因列表
 let trendChart = null; // 趋势图实例
@@ -44,6 +42,9 @@ async function loadClassNames() {
             // 加减分页班级下拉框
             const scoreSelect = document.getElementById('scoreClassSelect');
             scoreSelect.innerHTML = '<option value="">全部班级</option>';
+            // 管理页添加学生班级下拉框
+            const addClassSelect = document.getElementById('addClass');
+            addClassSelect.innerHTML = '<option value="">请选择班级</option>';
             // 管理页班级下拉框
             const manageSelect = document.getElementById('manageClassSelect');
             manageSelect.innerHTML = '<option value="">全部班级</option>';
@@ -62,6 +63,10 @@ async function loadClassNames() {
                 const mOption = document.createElement('option');
                 mOption.value = cls; mOption.textContent = cls;
                 manageSelect.appendChild(mOption);
+
+                const aOption = document.createElement('option');
+                aOption.value = cls; aOption.textContent = cls;
+                addClassSelect.appendChild(aOption);
 
                 const pOption = document.createElement('option');
                 pOption.value = cls; pOption.textContent = cls;
@@ -129,6 +134,15 @@ async function loadRanking() {
     }
 }
 
+function getLevelBadge(score) {
+    if (score >= 500) return { icon: '👑', name: '王者' };
+    if (score >= 200) return { icon: '⭐', name: '之星' };
+    if (score >= 100) return { icon: '🤩', name: '达人' };
+    if (score >= 50) return { icon: '😎', name: '优秀' };
+    if (score >= 0) return { icon: '😊', name: '普通' };
+    return { icon: '😅', name: '学渣' };
+}
+
 function renderRanking(list) {
     const container = document.getElementById('rankingList');
     if (!list || list.length === 0) {
@@ -144,10 +158,11 @@ function renderRanking(list) {
         const avatarHtml = s.avatar
             ? `<img src="${s.avatar}" class="rank-avatar" onerror="this.className='rank-avatar-default';this.src='';this.textContent='${s.name.charAt(0)}'">`
             : `<span class="rank-avatar-default ${badgeClass}">${s.name.charAt(0)}</span>`;
+        const level = getLevelBadge(s.totalScore);
         return `<div class="rank-card" onclick="showDetail(${s.id})">
             <div class="rank-avatar-wrap">${avatarHtml}</div>
             <div class="rank-info">
-                <div class="rank-name">${escapeHtml(s.name)} <small class="rank-num">${rank}</small></div>
+                <div class="rank-name">${escapeHtml(s.name)} <span class="rank-level-badge" title="${level.name}">${level.icon}</span> <small class="rank-num">${rank}</small></div>
                 <div class="rank-class">${escapeHtml(s.className || '未分班')}</div>
             </div>
             <div class="rank-score">${s.totalScore}分</div>
@@ -213,7 +228,6 @@ function renderSearchResults(list) {
 function openScoreModal(studentId, name, score) {
     currentStudentId = studentId;
     currentStudentScore = score;
-    selectedScoreChange = 0;
     document.getElementById('modalStudentName').textContent = name;
     document.getElementById('modalCurrentScore').textContent = score;
     const scoreInput = document.getElementById('customScore');
@@ -227,22 +241,7 @@ function openScoreModal(studentId, name, score) {
     document.getElementById('scoreModal').classList.add('show');
 }
 
-function setScore(val) {
-    selectedScoreChange = val;
-    const scoreInput = document.getElementById('customScore');
-    scoreInput.value = '';
-    scoreInput.readOnly = false;
-    scoreInput.style.background = '';
-    const reasonInput = document.getElementById('scoreReason');
-    reasonInput.readOnly = false;
-    reasonInput.style.background = '';
-    document.querySelectorAll('.quick-buttons button').forEach(btn => {
-        btn.style.outline = 'none';
-        btn.style.outlineOffset = '0';
-    });
-    event.target.style.outline = '2px solid #333';
-    event.target.style.outlineOffset = '2px';
-}
+// (快捷分数按钮已移除，直接使用自定义分值输入框)
 
 function setReason(reason) {
     document.getElementById('scoreReason').value = reason;
@@ -250,9 +249,9 @@ function setReason(reason) {
 
 async function submitScore() {
     const customVal = document.getElementById('customScore').value;
-    const scoreChange = customVal ? parseInt(customVal) : selectedScoreChange;
+    const scoreChange = customVal ? parseInt(customVal) : 0;
     if (!scoreChange || scoreChange === 0) {
-        showToast('请选择或输入分值');
+        showToast('请输入分值');
         return;
     }
     const reason = document.getElementById('scoreReason').value;
@@ -305,6 +304,8 @@ async function showDetail(studentId) {
             document.getElementById('detailModal').classList.add('show');
             loadHistory();
             loadTrend(studentId);
+            loadAchievement(studentId);
+            loadAchievement(studentId);
         }
     } catch (e) {
         showToast('加载失败');
@@ -402,9 +403,13 @@ async function doUploadAvatar() {
 // ========== 管理：添加学生 ==========
 async function addSingleStudent() {
     const name = document.getElementById('addName').value.trim();
-    const className = document.getElementById('addClass').value.trim();
+    const className = document.getElementById('addClass').value;
     if (!name) {
         showToast('请输入学生姓名');
+        return;
+    }
+    if (!className) {
+        showToast('请选择班级');
         return;
     }
     try {
@@ -656,7 +661,6 @@ function closeReasonModal(e) {
 
 // 加减分弹窗中选择原因
 function selectReason(scoreValue, reasonText) {
-    selectedScoreChange = scoreValue;
     const scoreInput = document.getElementById('customScore');
     scoreInput.value = scoreValue;
     scoreInput.readOnly = true;
@@ -886,4 +890,112 @@ function formatTime(datetime) {
     const d = new Date(datetime);
     const pad = n => String(n).padStart(2, '0');
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+// ========== 成就徽章 ==========
+async function loadAchievement(studentId) {
+    try {
+        const res = await fetch(`${API}/student/${studentId}/achievement`);
+        const result = await res.json();
+        if (result.code === 200 && result.data) {
+            renderAchievement(result.data);
+        }
+    } catch (e) {
+        console.error('加载成就失败', e);
+    }
+}
+
+function renderAchievement(data) {
+    document.getElementById('detailLevelIcon').textContent = data.levelIcon;
+    document.getElementById('detailLevelName').textContent = data.levelName;
+
+    const progressText = document.getElementById('detailLevelProgress');
+    const progressBar = document.getElementById('detailLevelProgressBar');
+    if (data.nextLevelName && data.nextLevelScore) {
+        progressText.textContent = `距${data.nextLevelName}还差 ${data.nextLevelScore - data.totalScore} 分`;
+        progressBar.style.width = (data.levelProgress || 0) + '%';
+    } else {
+        progressText.textContent = '已达最高等级！';
+        progressBar.style.width = '100%';
+    }
+
+    document.getElementById('detailAchievedCount').textContent = data.achievedCount;
+    document.getElementById('detailTotalCount').textContent = data.totalCount;
+
+    const grid = document.getElementById('detailBadgeGrid');
+    grid.innerHTML = data.badges.map(badge => {
+        const cls = badge.achieved ? 'achieved' : 'not-achieved';
+        const clickAttr = badge.achieved
+            ? ''
+            : `onclick="showBadgeHint('${escapeHtml(badge.badgeName)}', '${escapeHtml(badge.badgeDesc)}', ${badge.currentValue}, ${badge.targetValue})"`;
+        return `<div class="badge-item ${cls}" ${clickAttr}>
+            <span class="badge-icon">${badge.badgeIcon}</span>
+            <span class="badge-name">${badge.badgeName}</span>
+        </div>`;
+    }).join('');
+}
+
+function showBadgeHint(name, desc, current, target) {
+    let tip = document.querySelector('.badge-tooltip');
+    if (!tip) {
+        tip = document.createElement('div');
+        tip.className = 'badge-tooltip';
+        document.body.appendChild(tip);
+    }
+    tip.innerHTML = `<strong>${name}</strong><br>${desc}<br>当前: ${current} / ${target}`;
+    tip.style.display = 'block';
+    setTimeout(() => { tip.style.display = 'none'; }, 2000);
+}
+
+
+// ========== 成就徽章 ==========
+async function loadAchievement(studentId) {
+    try {
+        const res = await fetch(`${API}/student/${studentId}/achievement`);
+        const result = await res.json();
+        if (result.code === 200 && result.data) {
+            renderAchievement(result.data);
+        }
+    } catch (e) {
+        console.error('加载成就失败', e);
+    }
+}
+
+function renderAchievement(data) {
+    document.getElementById('detailLevelIcon').textContent = data.levelIcon;
+    document.getElementById('detailLevelName').textContent = data.levelName;
+    const progressText = document.getElementById('detailLevelProgress');
+    const progressBar = document.getElementById('detailLevelProgressBar');
+    if (data.nextLevelName && data.nextLevelScore) {
+        progressText.textContent = `距${data.nextLevelName}还差 ${data.nextLevelScore - data.totalScore} 分`;
+        progressBar.style.width = (data.levelProgress || 0) + '%';
+    } else {
+        progressText.textContent = '已达最高等级！';
+        progressBar.style.width = '100%';
+    }
+    document.getElementById('detailAchievedCount').textContent = data.achievedCount;
+    document.getElementById('detailTotalCount').textContent = data.totalCount;
+    const grid = document.getElementById('detailBadgeGrid');
+    grid.innerHTML = data.badges.map(badge => {
+        const cls = badge.achieved ? 'achieved' : 'not-achieved';
+        const clickAttr = badge.achieved
+            ? ''
+            : `onclick="showBadgeHint('${escapeHtml(badge.badgeName)}', '${escapeHtml(badge.badgeDesc)}', ${badge.currentValue}, ${badge.targetValue})"`;
+        return `<div class="badge-item ${cls}" ${clickAttr}>
+            <span class="badge-icon">${badge.badgeIcon}</span>
+            <span class="badge-name">${badge.badgeName}</span>
+        </div>`;
+    }).join('');
+}
+
+function showBadgeHint(name, desc, current, target) {
+    let tip = document.querySelector('.badge-tooltip');
+    if (!tip) {
+        tip = document.createElement('div');
+        tip.className = 'badge-tooltip';
+        document.body.appendChild(tip);
+    }
+    tip.innerHTML = `<strong>${name}</strong><br>${desc}<br>当前: ${current} / ${target}`;
+    tip.style.display = 'block';
+    setTimeout(() => { tip.style.display = 'none'; }, 2000);
 }

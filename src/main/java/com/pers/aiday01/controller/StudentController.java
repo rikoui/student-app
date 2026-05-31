@@ -3,7 +3,9 @@ package com.pers.aiday01.controller;
 import com.pers.aiday01.common.result.Result;
 import com.pers.aiday01.dto.StudentAddReqDTO;
 import com.pers.aiday01.dto.StudentBatchAddReqDTO;
+import com.pers.aiday01.service.AchievementService;
 import com.pers.aiday01.service.StudentService;
+import com.pers.aiday01.vo.AchievementVO;
 import com.pers.aiday01.vo.StudentRankVO;
 import com.pers.aiday01.vo.StudentVO;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +23,7 @@ import java.util.Map;
 public class StudentController {
 
     private final StudentService studentService;
+    private final AchievementService achievementService;
 
     @PostMapping("/add")
     public Result<Void> addStudent(@RequestBody StudentAddReqDTO dto) {
@@ -66,5 +69,10 @@ public class StudentController {
         String avatar = (String) params.get("avatar");
         studentService.updateAvatar(studentId, avatar);
         return Result.success();
+    }
+
+    @GetMapping("/{id}/achievement")
+    public Result<AchievementVO> getAchievement(@PathVariable Long id) {
+        return Result.success(achievementService.calculateAchievement(id));
     }
 }

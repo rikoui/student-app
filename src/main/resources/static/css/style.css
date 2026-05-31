@@ -45,6 +45,41 @@ body {
     background: #fff;
 }
 
+/* Filter select (班级下拉框) */
+.filter-bar {
+    margin-bottom: 12px;
+}
+
+.filter-select {
+    width: 100%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+    font-size: 15px;
+    color: #333;
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+    -moz-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23999' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    cursor: pointer;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.filter-select:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+}
+
+.filter-select option {
+    color: #333;
+    background: #fff;
+    padding: 8px;
+}
+
 /* Tab content */
 .tab-content {
     display: none;
@@ -181,6 +216,11 @@ body {
     font-size: 22px;
     font-weight: 700;
     color: #667eea;
+}
+
+.rank-level-badge {
+    font-size: 16px;
+    vertical-align: middle;
 }
 
 /* Score tab student cards */
@@ -569,33 +609,6 @@ body {
     color: #667eea;
 }
 
-.quick-buttons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    justify-content: center;
-    margin-bottom: 12px;
-}
-
-.quick-buttons button {
-    min-width: 56px;
-    padding: 12px 16px;
-    border: none;
-    border-radius: 10px;
-    font-size: 18px;
-    font-weight: 700;
-    cursor: pointer;
-}
-
-.btn-positive {
-    background: #2ed573;
-    color: #fff;
-}
-
-.btn-negative {
-    background: #ff4757;
-    color: #fff;
-}
 
 .custom-score-input,
 .reason-input {
@@ -888,4 +901,181 @@ body {
     border-radius: 8px;
     font-size: 15px;
     cursor: pointer;
+}
+
+/* ===== 成就徽章区域 ===== */
+.achievement-section {
+    margin: 16px 0;
+    padding: 16px;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-radius: 12px;
+}
+
+.level-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.level-icon {
+    font-size: 28px;
+}
+
+.level-name {
+    font-size: 18px;
+    font-weight: 700;
+    color: #4c1d95;
+}
+
+.level-progress-text {
+    font-size: 12px;
+    color: #7c3aed;
+}
+
+.level-progress-bar {
+    width: 100%;
+    height: 8px;
+    background: #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+    margin-bottom: 12px;
+}
+
+.level-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    border-radius: 4px;
+    transition: width 0.5s ease;
+}
+
+.badge-summary {
+    text-align: center;
+    font-size: 13px;
+    color: #6b7280;
+    margin-bottom: 12px;
+}
+
+.badge-summary strong {
+    color: #7c3aed;
+    font-size: 16px;
+}
+
+.badge-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+}
+
+.badge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px 4px;
+    border-radius: 10px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s;
+}
+
+.badge-item.achieved {
+    border-color: #a78bfa;
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+}
+
+.badge-item.not-achieved {
+    opacity: 0.45;
+    filter: grayscale(0.6);
+}
+
+.badge-icon {
+    font-size: 24px;
+    margin-bottom: 4px;
+}
+
+.badge-name {
+    font-size: 11px;
+    color: #374151;
+    text-align: center;
+    line-height: 1.2;
+    font-weight: 500;
+}
+
+.badge-item.achieved .badge-name {
+    color: #4c1d95;
+}
+
+.badge-tooltip {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85);
+    color: #fff;
+    padding: 16px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    z-index: 999;
+    display: none;
+    text-align: center;
+    max-width: 280px;
+    line-height: 1.5;
+}
+
+/* ===== 成就徽章区域 ===== */
+.achievement-section {
+    margin: 16px 0;
+    padding: 16px;
+    background: linear-gradient(135deg, #f5f3ff 0%, #ede9fe 100%);
+    border-radius: 12px;
+}
+.level-display {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+.level-icon { font-size: 28px; }
+.level-name { font-size: 18px; font-weight: 700; color: #4c1d95; }
+.level-progress-text { font-size: 12px; color: #7c3aed; }
+.level-progress-bar {
+    width: 100%; height: 8px; background: #e5e7eb;
+    border-radius: 4px; overflow: hidden; margin-bottom: 12px;
+}
+.level-progress-fill {
+    height: 100%; background: linear-gradient(90deg, #7c3aed, #a78bfa);
+    border-radius: 4px; transition: width 0.5s ease;
+}
+.badge-summary {
+    text-align: center; font-size: 13px; color: #6b7280; margin-bottom: 12px;
+}
+.badge-summary strong { color: #7c3aed; font-size: 16px; }
+.badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.badge-item {
+    display: flex; flex-direction: column; align-items: center;
+    padding: 10px 4px; border-radius: 10px; background: #fff;
+    border: 1px solid #e5e7eb; transition: all 0.3s;
+}
+.badge-item.achieved {
+    border-color: #a78bfa;
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+    box-shadow: 0 2px 8px rgba(124, 58, 237, 0.15);
+}
+.badge-item.not-achieved { opacity: 0.45; filter: grayscale(0.6); }
+.badge-icon { font-size: 24px; margin-bottom: 4px; }
+.badge-name {
+    font-size: 11px; color: #374151; text-align: center;
+    line-height: 1.2; font-weight: 500;
+}
+.badge-item.achieved .badge-name { color: #4c1d95; }
+.badge-tooltip {
+    position: fixed; top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.85); color: #fff;
+    padding: 16px 24px; border-radius: 12px; font-size: 14px;
+    z-index: 999; display: none; text-align: center;
+    max-width: 280px; line-height: 1.5;
 }
