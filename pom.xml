@@ -53,7 +53,7 @@
             <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
 
-        <!-- Spring AI OpenAI（现在能正常下载） -->
+        <!-- Spring AI OpenAI（兼容所有 OpenAI 协议的大模型：智谱、通义、OpenAI 等） -->
         <!-- <dependency>
             <groupId>org.springframework.ai</groupId>
             <artifactId>spring-ai-openai-spring-boot-starter</artifactId>

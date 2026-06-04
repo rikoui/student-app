@@ -53,6 +53,9 @@ public class StudentServiceImpl extends ServiceImpl<StudentMapper, Student> impl
         if (dto.getNames() == null || dto.getNames().isEmpty()) {
             throw new BusinessException(ResultCode.BAD_REQUEST, "学生姓名列表不能为空");
         }
+        if (dto.getClassName() == null || dto.getClassName().isEmpty()) {
+            throw new BusinessException(ResultCode.BAD_REQUEST, "班级名称不能为空");
+        }
         List<Student> students = new ArrayList<>();
         for (String name : dto.getNames()) {
             if (!StringUtils.hasText(name)) {
