@@ -66,6 +66,29 @@
         </div>
         <div class="manage-section">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h3 style="margin:0">Excel 导入学生数据</h3>
+                <span style="font-size:12px;color:#999">格式: 姓名 | 班级</span>
+            </div>
+            <div class="upload-zone" id="uploadZone" onclick="document.getElementById('excelFileInput').click()">
+                <div class="upload-icon">&#128230;</div>
+                <p class="upload-hint">点击选择 Excel 文件</p>
+                <p class="upload-format">( .xlsx / .xls 格式)</p>
+            </div>
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none" onchange="doImportStudents()">
+            <div id="uploadFileInfo" class="upload-file-info" style="display:none"></div>
+            <div id="uploadResult" class="upload-result" style="display:none"></div>
+        </div>
+        <div class="manage-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+                <h3 style="margin:0">Excel 导出学生数据</h3>
+            </div>
+            <div class="form-group">
+                <input type="text" id="exportNames" placeholder="多个姓名用逗号分隔，如：张三,李四（留空则导出全部）">
+                <button onclick="doExportStudents()" class="btn-export">&#128229; 导出 Excel</button>
+            </div>
+        </div>
+        <div class="manage-section">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
                 <h3 style="margin:0">加减分原因</h3>
                 <button onclick="openAddReasonModal()" class="btn-add-reason">+ 添加原因</button>
             </div>

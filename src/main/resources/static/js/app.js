@@ -947,6 +947,66 @@ function showBadgeHint(name, desc, current, target) {
     setTimeout(() => { tip.style.display = 'none'; }, 2000);
 }
 
+// ========== Excel 导入学生数据 ==========
+/**
+ * 处理 Excel 文件上传导入
+ */
+async function doImportStudents() {
+    const fileInput = document.getElementById('excelFileInput');
+    const file = fileInput.files[0];
+    if (!file) {
+        showToast('请选择 Excel 文件');
+        return;
+    }
+    const fileInfo = document.getElementById('uploadFileInfo');
+    const uploadResult = document.getElementById('uploadResult');
+    fileInfo.style.display = 'none';
+    uploadResult.style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API}/upload/students/import`, {
+            method: 'POST',
+            body: formData
+        });
+        const result = await res.json();
+        if (result.code === 200 && result.data) {
+            const data = result.data;
+            fileInfo.style.display = 'block';
+            fileInfo.innerHTML = `文件: ${escapeHtml(data.attachmentFileName || file.name)}<br>大小: ${escapeHtml(data.attachmentFileSize || '?')} 字节`;
+
+            uploadResult.style.display = 'block';
+            let html = `<div class="import-summary">`;
+            html += `<span class="import-success">成功: ${data.successCount} 人</span>`;
+            if (data.failureCount > 0) {
+                html += `<span class="import-failure">失败: ${data.failureCount} 人</span>`;
+            }
+            html += `<span class="import-duration">耗时: ${escapeHtml(data.duration || '?')}</span>`;
+            html += `</div>`;
+
+            if (data.errors && data.errors.length > 0) {
+                html += '<div class="import-errors">';
+                data.errors.forEach(err => {
+                    html += `<div class="import-error-item">第${err.rowIndex}行: ${escapeHtml(err.errorMessage)} [${escapeHtml(err.rowData || '')}]</div>`;
+                });
+                html += '</div>';
+            }
+            uploadResult.innerHTML = html;
+            showToast('导入完成');
+            loadRanking();
+            loadClassNames();
+        } else {
+            showToast(result.message || '导入失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+        console.error(e);
+    }
+    fileInput.value = '';
+}
+
 
 // ========== 成就徽章 ==========
 async function loadAchievement(studentId) {
@@ -998,4 +1058,89 @@ function showBadgeHint(name, desc, current, target) {
     tip.innerHTML = `<strong>${name}</strong><br>${desc}<br>当前: ${current} / ${target}`;
     tip.style.display = 'block';
     setTimeout(() => { tip.style.display = 'none'; }, 2000);
+}
+
+// ========== Excel 导入学生数据 ==========
+/**
+ * 处理 Excel 文件上传导入
+ */
+async function doImportStudents() {
+    const fileInput = document.getElementById('excelFileInput');
+    const file = fileInput.files[0];
+    if (!file) {
+        showToast('请选择 Excel 文件');
+        return;
+    }
+    const fileInfo = document.getElementById('uploadFileInfo');
+    const uploadResult = document.getElementById('uploadResult');
+    fileInfo.style.display = 'none';
+    uploadResult.style.display = 'none';
+
+    const formData = new FormData();
+    formData.append('file', file);
+
+    try {
+        const res = await fetch(`${API}/upload/students/import`, {
+            method: 'POST',
+            body: formData
+        });
+        const result = await res.json();
+        if (result.code === 200 && result.data) {
+            const data = result.data;
+            fileInfo.style.display = 'block';
+            fileInfo.innerHTML = `文件: ${escapeHtml(data.attachmentFileName || file.name)}<br>大小: ${escapeHtml(data.attachmentFileSize || '?')} 字节`;
+
+            uploadResult.style.display = 'block';
+            let html = `<div class="import-summary">`;
+            html += `<span class="import-success">成功: ${data.successCount} 人</span>`;
+            if (data.failureCount > 0) {
+                html += `<span class="import-failure">失败: ${data.failureCount} 人</span>`;
+            }
+            html += `<span class="import-duration">耗时: ${escapeHtml(data.duration || '?')}</span>`;
+            html += `</div>`;
+
+            if (data.errors && data.errors.length > 0) {
+                html += '<div class="import-errors">';
+                data.errors.forEach(err => {
+                    html += `<div class="import-error-item">第${err.rowIndex}行: ${escapeHtml(err.errorMessage)} [${escapeHtml(err.rowData || '')}]</div>`;
+                });
+                html += '</div>';
+            }
+            uploadResult.innerHTML = html;
+            showToast('导入完成');
+            loadRanking();
+            loadClassNames();
+        } else {
+            showToast(result.message || '导入失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+        console.error(e);
+    }
+    fileInput.value = '';
+}
+
+// ========== Excel 导出学生数据 ==========
+/**
+ * 导出学生数据为 Excel 文件
+ * 传入姓名时按逗号分隔精确匹配，不传则全量导出
+ */
+function doExportStudents() {
+    const names = document.getElementById('exportNames').value.trim();
+    try {
+        let url = `${API}/student/export`;
+        if (names) {
+            url += `?names=${encodeURIComponent(names)}`;
+        }
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        showToast('正在导出...');
+    } catch (e) {
+        showToast('导出失败');
+        console.error(e);
+    }
 }

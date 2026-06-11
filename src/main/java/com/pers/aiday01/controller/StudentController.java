@@ -8,6 +8,7 @@ import com.pers.aiday01.service.StudentService;
 import com.pers.aiday01.vo.AchievementVO;
 import com.pers.aiday01.vo.StudentRankVO;
 import com.pers.aiday01.vo.StudentVO;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
@@ -74,5 +75,19 @@ public class StudentController {
     @GetMapping("/{id}/achievement")
     public Result<AchievementVO> getAchievement(@PathVariable Long id) {
         return Result.success(achievementService.calculateAchievement(id));
+    }
+
+    /**
+     * 导出学生数据为 Excel 文件
+     * <p>
+     * 指定 names 参数时，按逗号分隔的多个姓名精确查询导出；
+     * 未指定或为空时，导出全部学生数据。
+     *
+     * @param names 学生姓名（逗号分隔，可选）
+     * @param response HttpServletResponse
+     */
+    @GetMapping("/export")
+    public void exportStudents(@RequestParam(required = false) String names, HttpServletResponse response) {
+        studentService.exportStudentsExcel(names, response);
     }
 }

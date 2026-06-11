@@ -1024,6 +1024,116 @@ body {
     line-height: 1.5;
 }
 
+/* ===== Excel 导出按钮 ===== */
+.btn-export {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 12px;
+    background: linear-gradient(135deg, #2ed573, #27ae60);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btn-export:active {
+    opacity: 0.9;
+}
+
+/* ===== Excel 上传区域 ===== */
+.upload-zone {
+    border: 2px dashed #ddd;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafafa;
+}
+
+.upload-zone:hover {
+    border-color: #667eea;
+    background: #f5f3ff;
+}
+
+.upload-zone:active {
+    transform: scale(0.98);
+}
+
+.upload-icon {
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.upload-hint {
+    font-size: 15px;
+    color: #666;
+    margin-bottom: 4px;
+}
+
+.upload-format {
+    font-size: 12px;
+    color: #999;
+}
+
+.upload-file-info {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #666;
+    text-align: center;
+    line-height: 1.6;
+}
+
+.upload-result {
+    margin-top: 12px;
+}
+
+.import-summary {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 10px;
+    background: #f9f9f9;
+    border-radius: 8px;
+}
+
+.import-success {
+    font-size: 14px;
+    color: #2ed573;
+    font-weight: 600;
+}
+
+.import-failure {
+    font-size: 14px;
+    color: #ff4757;
+    font-weight: 600;
+}
+
+.import-duration {
+    font-size: 13px;
+    color: #999;
+}
+
+.import-errors {
+    margin-top: 10px;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.import-error-item {
+    padding: 8px 12px;
+    background: #fff5f5;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #ff4757;
+    margin-bottom: 4px;
+    border-left: 3px solid #ff4757;
+}
+
 /* ===== 成就徽章区域 ===== */
 .achievement-section {
     margin: 16px 0;

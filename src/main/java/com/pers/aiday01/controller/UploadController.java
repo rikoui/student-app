@@ -1,6 +1,10 @@
 package com.pers.aiday01.controller;
 
+import com.pers.aiday01.common.exception.BusinessException;
 import com.pers.aiday01.common.result.Result;
+import com.pers.aiday01.service.StudentService;
+import com.pers.aiday01.utils.ImportResultDTO;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +22,10 @@ import java.util.UUID;
 @Slf4j
 @RestController
 @RequestMapping("/api/upload")
+@RequiredArgsConstructor
 public class UploadController {
+
+    private final StudentService studentService;
 
     @Value("${upload.path:uploads}")
     private String uploadPath;
@@ -58,5 +65,40 @@ public class UploadController {
             return null;
         }
         return filename.substring(filename.lastIndexOf(".") + 1).toLowerCase();
+    }
+
+    /**
+     * Excel 导入学生数据接口
+     * <p>
+     * Excel 格式要求：
+     * 第一行表头：姓名 | 班级
+     * 示例数据：
+     * | 张三 | 一年一班 |
+     * | 李四 | 一年一班 |
+     *
+     * @param file Excel 文件 (.xlsx / .xls)
+     * @param templateCode 模板编码，默认 "STUDENT_IMPORT"
+     * @return 导入结果（成功条数、失败条数、重复学生列表等）
+     */
+    @PostMapping("/students/import")
+    public Result<ImportResultDTO> importStudents(
+            @RequestParam("file") MultipartFile file,
+            @RequestParam(value = "templateCode", defaultValue = "STUDENT_IMPORT") String templateCode) {
+        if (file.isEmpty()) {
+            return Result.fail(400, "请选择 Excel 文件");
+        }
+
+        try {
+            ImportResultDTO result = studentService.importStudentsFromExcel(file, templateCode);
+            log.info("学生数据导入完成，templateCode: {}, 成功: {}, 失败: {}",
+                    templateCode, result.getSuccessCount(), result.getFailureCount());
+            return Result.success(result);
+        } catch (BusinessException e) {
+            log.warn("学生导入业务异常: {}", e.getMessage());
+            return Result.fail(e.getResultCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("学生导入系统异常", e);
+            return Result.fail(500, "导入失败: " + e.getMessage());
+        }
     }
 }
