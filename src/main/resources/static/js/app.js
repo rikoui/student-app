@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadRanking();
     bindSearchEvents();
     loadScoreReasons();
+    checkLoginStatus();
 });
 
 // ========== Tab 切换 ==========
@@ -1141,6 +1142,109 @@ function doExportStudents() {
         showToast('正在导出...');
     } catch (e) {
         showToast('导出失败');
+        console.error(e);
+    }
+}
+
+// ========== 登录相关 ==========
+let isLoggedIn = false;
+let currentUsername = null; // 缓存当前登录用户名，用于请求头 app-id
+
+/**
+ * 检查登录状态
+ */
+async function checkLoginStatus() {
+    try {
+        const res = await fetch(`${API}/auth/check`);
+        const result = await res.json();
+        if (result.code === 200) {
+            isLoggedIn = true;
+            updateLoginUI(true);
+        } else {
+            isLoggedIn = false;
+            updateLoginUI(false);
+        }
+    } catch (e) {
+        console.error('检查登录状态失败', e);
+        isLoggedIn = false;
+        updateLoginUI(false);
+    }
+}
+
+/**
+ * 更新登录界面
+ */
+function updateLoginUI(loggedIn) {
+    document.getElementById('loginStatus').textContent = loggedIn ? '已登录' : '';
+    document.getElementById('loginBtn').style.display = loggedIn ? 'none' : 'inline-block';
+    document.getElementById('logoutBtn').style.display = loggedIn ? 'inline-block' : 'none';
+}
+
+/**
+ * 显示登录弹窗
+ */
+function showLoginModal() {
+    document.getElementById('loginUsername').value = '';
+    document.getElementById('loginPassword').value = '';
+    document.getElementById('loginModal').classList.add('show');
+}
+
+/**
+ * 关闭登录弹窗
+ */
+function closeLoginModal(e) {
+    if (e.target === document.getElementById('loginModal')) {
+        document.getElementById('loginModal').classList.remove('show');
+    }
+}
+
+/**
+ * 执行登录
+ */
+async function doLogin() {
+    const username = document.getElementById('loginUsername').value.trim();
+    const password = document.getElementById('loginPassword').value.trim();
+    if (!username || !password) {
+        showToast('请输入用户名和密码');
+        return;
+    }
+    try {
+        const res = await fetch(`${API}/auth/login`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ username, password })
+        });
+        const result = await res.json();
+        if (result.code === 200) {
+            isLoggedIn = true;
+            updateLoginUI(true);
+            document.getElementById('loginModal').classList.remove('show');
+            showToast('登录成功');
+            // 刷新页面数据
+            loadRanking();
+            loadClassNames();
+        } else {
+            showToast(result.message || '登录失败');
+        }
+    } catch (e) {
+        showToast('网络错误');
+        console.error(e);
+    }
+}
+
+/**
+ * 执行登出
+ */
+async function doLogout() {
+    try {
+        await fetch(`${API}/auth/logout`, { method: 'POST' });
+        isLoggedIn = false;
+        updateLoginUI(false);
+        showToast('已退出登录');
+        // 重新加载页面
+        location.reload();
+    } catch (e) {
+        showToast('登出失败');
         console.error(e);
     }
 }

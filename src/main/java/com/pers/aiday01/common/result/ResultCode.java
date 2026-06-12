@@ -14,7 +14,10 @@ public enum ResultCode {
     INVALID_SCORE_CHANGE(1002, "加减分分值不能为0"),
     DUPLICATE_STUDENT(1003, "同班级已存在该学生"),
     INVALID_EXCEL_FORMAT(1004, "Excel文件格式错误，请使用 .xlsx 或 .xls 格式"),
-    EXCEL_IMPORT_FAILED(1005, "学生数据导入失败");
+    EXCEL_IMPORT_FAILED(1005, "学生数据导入失败"),
+
+    LOGIN_FAILED(2001, "用户名或密码错误"),
+    NOT_LOGIN(2002, "未登录");
 
     private final int code;
     private final String message;

@@ -11,6 +11,11 @@
     <!-- 顶部标题栏 -->
     <header class="header">
         <h1>学生积分管理</h1>
+        <div style="display:flex;align-items:center;gap:8px">
+            <span id="loginStatus" style="font-size:13px;opacity:0.9"></span>
+            <button id="loginBtn" onclick="showLoginModal()" class="btn-login-header">登录</button>
+            <button id="logoutBtn" onclick="doLogout()" class="btn-logout-header" style="display:none">退出</button>
+        </div>
     </header>
 
     <!-- Tab: 排名 -->
@@ -206,6 +211,16 @@
                 <button onclick="confirmAction(false)" class="btn-confirm-cancel">取消</button>
                 <button onclick="confirmAction(true)" class="btn-confirm-ok">确定</button>
             </div>
+        </div>
+    </div>
+
+    <!-- 登录弹窗 -->
+    <div id="loginModal" class="modal" onclick="closeLoginModal(event)">
+        <div class="modal-content login-modal">
+            <h3>管理员登录</h3>
+            <input type="text" id="loginUsername" placeholder="用户名" class="reason-input">
+            <input type="password" id="loginPassword" placeholder="密码" class="reason-input" onkeydown="if(event.key==='Enter')doLogin()">
+            <button onclick="doLogin()" class="btn-submit">登录</button>
         </div>
     </div>
 
